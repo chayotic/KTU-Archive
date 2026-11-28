@@ -67,10 +67,10 @@ const routes = [
     changefreq: 'monthly',
   },
   {
-    path: '/donate',
-    title: 'Donate | KTU Archive',
+    path: '/about',
+    title: 'About | KTU Archive',
     description:
-      'Support KTU Archive. Donations fund the site domain and support the developers who build and maintain free KTU PYQs, notes and results.',
+      'About KTU Archive, an ad-free source for PYQ\'s & Notes for KTU 2024 scheme. Support the site here.',
     priority: '0.4',
     changefreq: 'monthly',
   },
@@ -102,6 +102,7 @@ const routes = [
 
 let catalog = null;
 let notesRows = [];
+let papersRows = [];
 
 try {
   catalog = await fetchJson(
@@ -113,7 +114,7 @@ try {
 
 try {
   const rows = await fetchJson(
-    `${SUPABASE_URL}/rest/v1/notes?select=subject_code,subject_name,semester`,
+    `${SUPABASE_URL}/rest/v1/notes?select=subject_code,subject_name,semester,module_number,title,url&order=module_number.asc&limit=20000`,
     { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
   );
   notesRows = Array.isArray(rows) ? rows : [];
@@ -121,8 +122,42 @@ try {
   console.warn(`SEO prerender: notes fetch failed (${error.message}); notes pages skipped`);
 }
 
+try {
+  const rows = await fetchJson(
+    `${SUPABASE_URL}/rest/v1/papers?select=subject_code,semester,title,url&limit=20000`,
+    { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+  );
+  papersRows = Array.isArray(rows) ? rows : [];
+} catch (error) {
+  console.warn(`SEO prerender: papers fetch failed (${error.message}); subject paper lists skipped`);
+}
+
 const semesters = new Set(['1', '2', '3', '4', '5']);
 const semesterSubjects = new Map();
+
+function collectEntries(rows, isNotes) {
+  const grouped = new Map();
+
+  for (const row of rows) {
+    const match = String(row.semester || '').match(/(\d+)/);
+    const code = String(row.subject_code || '').trim().toUpperCase();
+    const url = String(row.url || '').trim();
+    if (!match || !code || !url) continue;
+
+    const key = `${match[1]}:${code}`;
+    const list = grouped.get(key) || [];
+    if (list.length >= 24 || list.some((entry) => entry.url === url)) continue;
+
+    const title = String(row.title || '').trim() || (isNotes ? `Module ${row.module_number}` : code);
+    list.push({ title, url });
+    grouped.set(key, list);
+  }
+
+  return grouped;
+}
+
+const paperEntries = collectEntries(papersRows, false);
+const noteEntries = collectEntries(notesRows, true);
 
 if (catalog && typeof catalog === 'object') {
   for (const [semester, branches] of Object.entries(catalog)) {
@@ -161,6 +196,7 @@ for (const semester of [...semesters].sort()) {
       kind: 'subject',
       semester,
       subject,
+      entries: paperEntries.get(`${semester}:${subject.code}`) || [],
     });
   }
 }
@@ -201,6 +237,7 @@ for (const semester of [...notesSemesters].sort()) {
       kind: 'notes-subject',
       semester,
       subject,
+      entries: noteEntries.get(`${semester}:${subject.code}`) || [],
     });
   }
 }
@@ -309,6 +346,14 @@ ${items}
   const notes = route.kind === 'notes-subject';
   const semesterPath = notes ? `/notes/semester/${route.semester}` : `/semester/${route.semester}`;
   const word = notes ? 'notes' : 'previous year question papers';
+  const entries = route.entries || [];
+  const entryItems = entries.length
+    ? `            <h3 class="md3-browse__subtitle">Available ${notes ? 'notes' : 'papers'}</h3>
+            <ul class="md3-browse__list">
+${entries.map((entry) => `              <li><a href="${esc(entry.url)}">${esc(entry.title)}</a></li>`).join('\n')}
+            </ul>
+`
+    : '';
   return `          <section class="md3-browse md3-seo" aria-labelledby="seo-title">
             <h2 class="md3-browse__title" id="seo-title">${esc(route.subject.code)} ${esc(route.subject.name)} KTU ${notes ? 'notes' : 'PYQ'} download</h2>
             <p class="md3-browse__body">
@@ -316,7 +361,7 @@ ${items}
               semester ${route.semester} of the 2024 scheme. Every ${esc(route.subject.code)} paper
               and note on KTU Archive is free, with no ads.
             </p>
-            <ul class="md3-browse__list">
+${entryItems}            <ul class="md3-browse__list">
               <li><a href="${semesterPath}">All KTU Semester ${route.semester} ${notes ? 'notes' : 'PYQ'}</a></li>
               <li><a href="/">KTU PYQ download home</a></li>
             </ul>
@@ -369,15 +414,15 @@ function render(route) {
   const section = seoSection(route);
   if (section) {
     html = html.replace(
-      '</ul>\n          </div>\n        </div>\n        <div class="md3-page" data-papers>',
-      `</ul>\n          </div>\n${section}        </div>\n        <div class="md3-page" data-papers>`,
+      '</div>\n        <div class="md3-page" data-papers>',
+      `${section}        </div>\n        <div class="md3-page" data-papers>`,
     );
   }
 
   return html;
 }
 
-const lastmod = new Date().toISOString().slice(0, 10);
+const lastmod = process.env.SEO_LASTMOD || '2026-11-01';
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

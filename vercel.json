@@ -54,6 +54,12 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/donate", "destination": "/about", "permanent": true },
+    { "source": "/donation", "destination": "/about", "permanent": true },
+    { "source": "/papers", "destination": "/", "permanent": true },
+    { "source": "/papers/:path*", "destination": "/", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/" }
   ]

@@ -15,6 +15,11 @@
     }
   }
 
+  :root[data-view='preview'] .md3-content {
+    padding-block-start: calc(var(--md-sys-spacing-20) + env(safe-area-inset-top));
+    padding-block-end: calc(var(--md-sys-spacing-4) + env(safe-area-inset-bottom));
+  }
+
   .md3-about {
     margin-block-start: var(--md-sys-spacing-8);
   }
@@ -79,6 +84,13 @@
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-tracking);
     text-wrap: pretty;
+  }
+
+  .md3-browse__subtitle {
+    margin-block-start: var(--md-sys-spacing-6);
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-title-medium);
+    letter-spacing: var(--md-sys-typescale-title-medium-tracking);
   }
 
   .md3-browse__list {

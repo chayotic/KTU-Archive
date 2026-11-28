@@ -1,3 +1,9 @@
+@property --_value {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 @layer components {
   .md3-papers-shelf {
     display: block;
@@ -185,27 +191,22 @@
     color: var(--md-sys-color-on-surface-variant);
   }
 
-  .md3-paper-progress {
-    display: grid;
-    gap: var(--md-sys-spacing-2);
-    margin-block-start: var(--md-sys-spacing-4);
-    padding: var(--md-sys-spacing-4);
-    border-radius: var(--md-sys-shape-corner-large);
-    background-color: var(--md-sys-color-surface-container-high);
+  [data-preview] .md3-paper-download {
+    margin-block-start: var(--md-sys-spacing-2);
+    border-radius: var(--md-sys-shape-corner-full);
   }
 
-  .md3-paper-progress__label {
-    color: var(--md-sys-color-on-surface-variant);
-    font: var(--md-sys-typescale-label-medium);
-    letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  .md3-preview__download-icon {
+    font-size: 1.5rem;
   }
 
   .md3-preview__card {
     position: relative;
     inline-size: 100%;
+    margin-block-start: var(--md-sys-spacing-6);
     margin-inline: auto;
     max-block-size: calc(
-      100dvh - 16.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+      100dvh - 15.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
     );
     aspect-ratio: 1 / 1.414;
     overflow-x: hidden;
@@ -261,24 +262,10 @@
 
     .md3-preview__card {
       max-block-size: calc(
-        100dvh - 20.25rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+        100dvh - 19.25rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
       );
     }
   }
-}
-
-.beer.md3-paper-progress__bar {
-  background-color: transparent;
-}
-
-.beer.md3-paper-progress__bar progress.wavy::-webkit-progress-value {
-  border-radius: var(--md-sys-shape-corner-full);
-  -webkit-clip-path: inset(0 round var(--md-sys-shape-corner-full));
-  clip-path: inset(0 round var(--md-sys-shape-corner-full));
-}
-
-.beer.md3-paper-progress__bar progress.wavy::-moz-progress-bar {
-  border-radius: var(--md-sys-shape-corner-full);
 }
 
 .beer.md3-paper__check {
@@ -336,6 +323,22 @@
 .md3-paper .md3-paper__preview:focus-visible {
   outline: 3px solid var(--md-sys-color-on-surface);
   outline-offset: 0;
+}
+
+.md3-paper .md3-paper__done-icon {
+  font-size: 1.25rem;
+  color: var(--md-sys-color-primary);
+}
+
+.beer.md3-paper__progress {
+  display: inline-flex;
+  background-color: transparent;
+}
+
+.beer.md3-paper__progress progress.circle.wavy {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  transition: --_value 240ms linear;
 }
 
 .md3-paper .md3-paper__module {

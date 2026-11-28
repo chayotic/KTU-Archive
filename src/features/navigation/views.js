@@ -6,7 +6,7 @@ const VIEWS = {
   'result-view': { path: '/result/view', title: 'Results' },
   notifications: { path: '/notifications', title: 'KTU Notifications' },
   upload: { path: '/upload', title: 'Upload Documents' },
-  donate: { path: '/donate', title: 'Donate' },
+  donate: { path: '/about', title: 'About' },
   terms: { path: '/terms', title: 'Terms of Use' },
   privacy: { path: '/privacy', title: 'Privacy Policy' },
 };
@@ -32,11 +32,11 @@ function viewPath(view) {
 }
 
 export function mountViews(root = document) {
-  const donateTitle = root.querySelector('[data-donate-title]');
   const resultsTitle = root.querySelector('[data-results-title]');
   const resultViewTitle = root.querySelector('[data-result-view-title]');
   const notificationsTitle = root.querySelector('[data-notifications-page-title]');
   const uploadTitle = root.querySelector('[data-upload-title]');
+  const donateTitle = root.querySelector('[data-donate-title]');
   const termsTitle = root.querySelector('[data-terms-title]');
   const privacyTitle = root.querySelector('[data-privacy-title]');
   const homeTitle = root.querySelector('[data-home-title]');
@@ -68,10 +68,6 @@ export function mountViews(root = document) {
 
     document.documentElement.dataset.view = next === 'archive' ? '' : next;
     document.title = entry.title;
-    if (donateTitle && next === 'donate') {
-      donateTitle.textContent = entry.title;
-    }
-
     if (notificationsTitle && next === 'notifications') {
       notificationsTitle.textContent = entry.title;
     }
@@ -100,6 +96,7 @@ export function mountViews(root = document) {
     }
 
     showView(next);
+    window.scrollTo(0, 0);
     focusView(next, drawerOpen ? 360 : 0);
   }
 
@@ -133,6 +130,7 @@ export function mountViews(root = document) {
 
     if (event.state?.ktuView === 'view') {
       showView(event.state.view);
+      window.scrollTo(0, 0);
       return;
     }
 

@@ -191,14 +191,14 @@ export async function mountNotifications(root = document) {
   const list = root.querySelector('[data-notifications-list]');
   const pageStatus = root.querySelector('[data-notifications-page-status]');
   const pageList = root.querySelector('[data-notifications-page-list]');
-  if (!loading || !error || !list) return;
+  const hasHome = Boolean(loading && error && list);
 
   const notifications = await requestAnnouncements();
 
-  loading.hidden = true;
+  if (loading) loading.hidden = true;
 
   if (!notifications) {
-    error.hidden = false;
+    if (error) error.hidden = false;
 
     if (pageStatus) {
       pageStatus.textContent = 'Failed to fetch notifications';
@@ -208,7 +208,7 @@ export async function mountNotifications(root = document) {
   }
 
   if (notifications.length === 0) {
-    error.hidden = false;
+    if (error) error.hidden = false;
 
     if (pageStatus) {
       pageStatus.textContent = 'No notifications yet';
@@ -217,11 +217,13 @@ export async function mountNotifications(root = document) {
     return;
   }
 
-  notifications.slice(0, LIMIT).forEach((notification) => {
-    list.append(createNotification(notification));
-  });
+  if (hasHome) {
+    notifications.slice(0, LIMIT).forEach((notification) => {
+      list.append(createNotification(notification));
+    });
 
-  list.hidden = false;
+    list.hidden = false;
+  }
 
   if (!pageList) return;
 

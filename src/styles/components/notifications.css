@@ -5,6 +5,25 @@
     list-style: none;
   }
 
+  .md3-notifications-view-all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--md-sys-spacing-2);
+    inline-size: 100%;
+    min-block-size: 4.5rem;
+    margin-block-start: var(--md-sys-spacing-2);
+    padding-inline: var(--md-sys-spacing-4);
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    font: var(--md-sys-typescale-title-small);
+    letter-spacing: var(--md-sys-typescale-title-small-tracking);
+    text-decoration: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   .md3-notifications-page__status {
     margin-block-start: var(--md-sys-spacing-6);
     color: var(--md-sys-color-on-surface-variant);
@@ -33,19 +52,11 @@
   .md3-notification {
     display: grid;
     gap: var(--md-sys-spacing-1);
-    padding: var(--md-sys-spacing-3) var(--md-sys-spacing-4);
+    padding: var(--md-sys-spacing-5) var(--md-sys-spacing-4);
   }
 
   .md3-notification + .md3-notification {
     border-block-start: 1px solid var(--md-sys-color-outline-variant);
-  }
-
-  .md3-notification:first-child {
-    padding-block-start: var(--md-sys-spacing-4);
-  }
-
-  .md3-notification:last-child {
-    padding-block-end: var(--md-sys-spacing-4);
   }
 
   .md3-notification__date {

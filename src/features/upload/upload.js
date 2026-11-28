@@ -15,12 +15,11 @@ export function mountUpload(root = document) {
   const filesList = root.querySelector('[data-upload-files]');
   const submit = root.querySelector('[data-upload-submit]');
   const submitLabel = root.querySelector('[data-upload-submit-label]');
+  const submitIcon = root.querySelector('[data-upload-submit-icon]');
+  const submitLoader = root.querySelector('[data-upload-submit-loader]');
   const failed = root.querySelector('[data-upload-failed]');
   const notesExtra = root.querySelector('[data-upload-notes-extra]');
   const semesterWrap = root.querySelector('[data-upload-semester]');
-  const progressWrap = root.querySelector('[data-upload-progress]');
-  const progressBar = root.querySelector('[data-upload-progress-bar]');
-  const progressLabel = root.querySelector('[data-upload-progress-label]');
 
   if (
     !title ||
@@ -30,11 +29,10 @@ export function mountUpload(root = document) {
     !filesList ||
     !submit ||
     !submitLabel ||
+    !submitIcon ||
+    !submitLoader ||
     !failed ||
-    !notesExtra ||
-    !progressWrap ||
-    !progressBar ||
-    !progressLabel
+    !notesExtra
   ) {
     return null;
   }
@@ -43,8 +41,6 @@ export function mountUpload(root = document) {
   let files = [];
   let isUploading = false;
   let semesterSelect = null;
-  let progressFrame = 0;
-  let progressHideTimer = 0;
 
   const SEMESTERS = Array.from({ length: 8 }, (_, index) => ({
     value: String(index + 1),
@@ -89,6 +85,11 @@ export function mountUpload(root = document) {
   function formatSize(bytes) {
     if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function setSubmitBusy(active) {
+    submitIcon.hidden = active;
+    submitLoader.hidden = !active;
   }
 
   function renderFiles() {
@@ -171,8 +172,7 @@ export function mountUpload(root = document) {
     submitLabel.textContent = files.length > 0 ? `Upload (${files.length})` : 'Upload';
   }
 
-  function renderFailed(list) {
-    failed.replaceChildren();
+  function renderFailed(list) {    failed.replaceChildren();
 
     if (list.length === 0) {
       failed.hidden = true;
@@ -224,22 +224,6 @@ export function mountUpload(root = document) {
     failed.hidden = false;
   }
 
-  function animateProgress(target) {
-    cancelAnimationFrame(progressFrame);
-    const from = Number(progressBar.value) || 0;
-    const delta = target - from;
-    const start = performance.now();
-    const duration = 300;
-
-    function frame(now) {
-      const t = Math.min((now - start) / duration, 1);
-      progressBar.value = from + delta * (1 - (1 - t) ** 3);
-      if (t < 1) progressFrame = requestAnimationFrame(frame);
-    }
-
-    progressFrame = requestAnimationFrame(frame);
-  }
-
   document.addEventListener('buttongroupchange', (event) => {
     if (isUploading) return;
     if (!event.target.closest?.('.md3-upload__modes')) return;
@@ -287,20 +271,13 @@ export function mountUpload(root = document) {
     submit.classList.add('is-loading');
 
     submitLabel.textContent = 'Uploading';
-
-    progressWrap.hidden = false;
-    cancelAnimationFrame(progressFrame);
-    clearTimeout(progressHideTimer);
-    progressBar.value = 0;
-    progressLabel.textContent = `Uploading 0 of ${totalFiles}`;
+    setSubmitBusy(true);
 
     try {
       for (let i = 0; i < totalFiles; i++) {
         const file = files[i];
         completedCount = i + 1;
         submitLabel.textContent = `Uploading (${completedCount}/${totalFiles})`;
-        progressLabel.textContent = `Uploading ${completedCount} of ${totalFiles}`;
-        animateProgress((completedCount / totalFiles) * 100);
 
         try {
           await uploadFile(file, { type: uploadType, semester });
@@ -313,18 +290,12 @@ export function mountUpload(root = document) {
       isUploading = false;
       submit.classList.remove('is-loading');
       submitLabel.textContent = files.length > 0 ? `Upload (${files.length})` : 'Upload';
+      setSubmitBusy(false);
     }
 
     files = [];
     renderFiles();
     renderFailed(failedFiles);
-
-    clearTimeout(progressHideTimer);
-    progressHideTimer = setTimeout(() => {
-      progressWrap.hidden = true;
-      progressBar.value = 0;
-      progressLabel.textContent = '';
-    }, 1200);
 
     if (successCount === totalFiles) {
       showToast('All files uploaded successfully!', { variant: 'success' });

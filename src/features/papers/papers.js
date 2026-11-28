@@ -145,6 +145,57 @@ function createEmpty(message) {
   return empty;
 }
 
+function setPaperProgress(item, state) {
+  if (!item) return null;
+  const preview = item.querySelector('.md3-paper__preview');
+  if (!preview) return null;
+
+  item.classList.toggle('is-downloading', state === 'loading');
+  item.setAttribute('aria-busy', String(state === 'loading'));
+
+  if (state === 'loading') {
+    const wrap = document.createElement('span');
+    wrap.className = 'beer md3-paper__progress';
+    wrap.setAttribute('aria-hidden', 'true');
+
+    const progress = document.createElement('progress');
+    progress.className = 'circle wavy';
+    progress.max = 100;
+    progress.value = 0;
+    progress.style.setProperty('--_value', '0');
+    wrap.append(progress);
+    preview.replaceChildren(wrap);
+    return progress;
+  }
+
+  if (state === 'done') {
+    const check = document.createElement('span');
+    check.className = 'material-symbols-rounded md3-paper__done-icon';
+    check.setAttribute('aria-hidden', 'true');
+    check.textContent = 'check';
+    preview.replaceChildren(check);
+    return null;
+  }
+
+  preview.textContent = 'visibility';
+  return null;
+}
+
+function updatePaperProgress(progress, received, total, startedAt) {
+  if (!progress) return;
+  const elapsed = performance.now() - startedAt;
+  const estimated = Math.min(95, 100 * (1 - Math.exp(-elapsed / 700)));
+  const percent = total > 0 ? Math.min((received / total) * 100, 100) : estimated;
+  paintPaperProgress(progress, percent);
+}
+
+function paintPaperProgress(progress, percent) {
+  if (!progress) return;
+  const value = Math.max(0, Math.min(Math.round(percent), 100));
+  progress.value = value;
+  progress.style.setProperty('--_value', String(value));
+}
+
 function cleanNotesTitle(title, moduleNumber, code) {
   const value = (title ?? '').replace(/^M\d+[\s-]*/i, '').trim();
   return value || (moduleNumber != null ? `Module ${moduleNumber}` : '') || code || '';
@@ -185,7 +236,7 @@ async function fetchBlob(url, onProgress) {
   if (!response.body || !onProgress) return response.blob();
 
   const lengthHeader = Number(response.headers.get('content-length'));
-  const total = Number.isFinite(lengthHeader) && lengthHeader > 0 ? lengthHeader : null;
+  const total = Number.isFinite(lengthHeader) && lengthHeader > 0 ? lengthHeader : 0;
   const reader = response.body.getReader();
   const chunks = [];
   let received = 0;
@@ -199,22 +250,6 @@ async function fetchBlob(url, onProgress) {
   }
 
   return new Blob(chunks, { type: response.headers.get('content-type') || '' });
-}
-
-function formatBytes(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  const units = ['KB', 'MB', 'GB'];
-  let value = bytes;
-  let unit = -1;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit += 1;
-  }
-  return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unit]}`;
-}
-
-function easeOutCubic(t) {
-  return 1 - (1 - t) ** 3;
 }
 
 export function mountPapers(root = document) {
@@ -232,10 +267,6 @@ export function mountPapers(root = document) {
   const zipButton = view.querySelector('[data-paper-zip]');
   const download = view.querySelector('[data-paper-download]');
   const downloadLabel = view.querySelector('[data-paper-download-label]');
-  const progressWrap = view.querySelector('[data-paper-progress]');
-  const progressBar = view.querySelector('[data-paper-progress-bar]');
-  const progressLabel = view.querySelector('[data-paper-progress-label]');
-  const progressBeer = progressWrap?.querySelector('.beer');
 
   if (
     !back ||
@@ -247,10 +278,7 @@ export function mountPapers(root = document) {
     !selectAllButton ||
     !zipButton ||
     !download ||
-    !downloadLabel ||
-    !progressWrap ||
-    !progressBar ||
-    !progressLabel
+    !downloadLabel
   ) {
     return null;
   }
@@ -261,8 +289,6 @@ export function mountPapers(root = document) {
   let activeSemester = '';
   let activeKind = 'pyq';
   let openToken = 0;
-  let progressFrame = 0;
-  let progressHideTimer = 0;
   let lastRenderedKey = '';
   let lastTitle = '';
 
@@ -275,32 +301,6 @@ export function mountPapers(root = document) {
       zip_mode: zip,
       file_count: count,
     });
-  }
-
-  function syncProgressTheme() {
-    progressBeer?.classList.toggle(
-      'dark',
-      document.documentElement.dataset.theme === 'dark',
-    );
-  }
-
-  syncProgressTheme();
-  window.addEventListener('themechange', syncProgressTheme);
-
-  function animateProgress(target) {
-    cancelAnimationFrame(progressFrame);
-    const from = Number(progressBar.value) || 0;
-    const delta = target - from;
-    const start = performance.now();
-    const duration = 300;
-
-    function frame(now) {
-      const t = Math.min((now - start) / duration, 1);
-      progressBar.value = from + delta * easeOutCubic(t);
-      if (t < 1) progressFrame = requestAnimationFrame(frame);
-    }
-
-    progressFrame = requestAnimationFrame(frame);
   }
 
   function paperInputs() {
@@ -380,87 +380,69 @@ export function mountPapers(root = document) {
 
     const total = selected.length;
     let saved = 0;
-    let completedBytes = 0;
-    let totalBytes = 0;
-
-    const sizes = await Promise.allSettled(
-      selected.map(async (input) => {
-        const head = await fetch(input.value, { method: 'HEAD' });
-        const length = Number(head.headers.get('content-length'));
-        return Number.isFinite(length) && length > 0 ? length : 0;
-      }),
-    );
-    if (sizes.every((size) => size.status === 'fulfilled' && size.value > 0)) {
-      totalBytes = sizes.reduce((sum, size) => sum + size.value, 0);
-    }
-
-    function report(currentBytes, currentTotal) {
-      const received = completedBytes + currentBytes;
-      if (totalBytes > 0) {
-        animateProgress(Math.min((received / totalBytes) * 100, 100));
-        progressLabel.textContent = `Downloading ${formatBytes(received)} of ${formatBytes(totalBytes)}`;
-      } else if (currentTotal) {
-        animateProgress(Math.min((currentBytes / currentTotal) * 100, 100));
-        progressLabel.textContent = `Downloading ${formatBytes(received)}`;
-      } else {
-        progressLabel.textContent = `Downloading ${formatBytes(received)}`;
-      }
-    }
-
-    progressWrap.hidden = false;
-    cancelAnimationFrame(progressFrame);
-    clearTimeout(progressHideTimer);
-    progressBar.value = 0;
-    progressLabel.textContent = 'Downloading 0 B';
 
     try {
+      const rows = selected.map((input) => ({
+        input,
+        item: input.closest('.md3-paper'),
+        progress: null,
+        startedAt: 0,
+      }));
+      rows.forEach((row) => {
+        row.progress = setPaperProgress(row.item, 'loading');
+      });
+
       if (asZip) {
         const files = [];
-        for (const [index, input] of selected.entries()) {
+        for (const [index, row] of rows.entries()) {
           try {
-            const blob = await fetchBlob(input.value, report);
-            completedBytes += blob.size;
+            row.startedAt = performance.now();
+            const blob = await fetchBlob(row.input.value, (received, currentTotal) => {
+              updatePaperProgress(row.progress, received, currentTotal, row.startedAt);
+            });
             files.push({
-              name: input.dataset.downloadName || fileName(input.value, index),
+              name: row.input.dataset.downloadName || fileName(row.input.value, index),
               data: new Uint8Array(await blob.arrayBuffer()),
             });
+            paintPaperProgress(row.progress, 100);
+            await delay(220);
             saved += 1;
-          } catch {}
-          report(0, null);
+            setPaperProgress(row.item, 'done');
+          } catch {
+            setPaperProgress(row.item, 'idle');
+          }
         }
         if (files.length > 0) {
           const zipName = activeKind === 'notes' ? `${activeCode}-Notes.zip` : `${activeCode}.zip`;
           triggerDownload(createZip(files), zipName);
-          animateProgress(100);
-          progressLabel.textContent = `Downloaded ${formatBytes(completedBytes)}`;
-        } else {
-          progressLabel.textContent = 'Download failed';
         }
       } else {
-        for (const [index, input] of selected.entries()) {
+        for (const [index, row] of rows.entries()) {
           try {
-            const blob = await fetchBlob(input.value, report);
-            completedBytes += blob.size;
-            triggerDownload(blob, input.dataset.downloadName || fileName(input.value, index));
+            row.startedAt = performance.now();
+            const blob = await fetchBlob(row.input.value, (received, currentTotal) => {
+              updatePaperProgress(row.progress, received, currentTotal, row.startedAt);
+            });
+            triggerDownload(
+              blob,
+              row.input.dataset.downloadName || fileName(row.input.value, index),
+            );
+            paintPaperProgress(row.progress, 100);
+            await delay(220);
             saved += 1;
-          } catch {}
-          report(0, null);
+            setPaperProgress(row.item, 'done');
+          } catch {
+            setPaperProgress(row.item, 'idle');
+          }
           if (index < total - 1) await delay(400);
         }
-        animateProgress(100);
-        progressLabel.textContent = `Downloaded ${formatBytes(completedBytes)}`;
       }
     } finally {
       if (saved > 0) trackDownload(asZip, saved);
+      selected.forEach((input) => setPaperProgress(input.closest('.md3-paper'), 'idle'));
       busy = false;
       download.classList.remove('is-loading');
       updateSelection();
-      clearTimeout(progressHideTimer);
-      progressHideTimer = setTimeout(() => {
-        progressWrap.hidden = true;
-        progressBar.value = 0;
-        progressLabel.textContent = '';
-      }, 1200);
     }
   });
 
@@ -540,11 +522,6 @@ export function mountPapers(root = document) {
     busy = false;
     zipButton.setAttribute('aria-pressed', 'false');
     download.classList.remove('is-loading');
-    progressWrap.hidden = true;
-    cancelAnimationFrame(progressFrame);
-    clearTimeout(progressHideTimer);
-    progressBar.value = 0;
-    progressLabel.textContent = '';
 
     document.documentElement.dataset.view = 'papers';
     window.scrollTo({ top: 0, left: 0 });

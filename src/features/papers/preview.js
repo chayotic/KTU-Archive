@@ -215,6 +215,7 @@ export function mountPreview(root = document) {
   download.addEventListener('click', async () => {
     if (!activeRoute?.url) return;
     download.disabled = true;
+    download.classList.add('is-loading');
     downloadLabel.textContent = 'Preparing download';
     try {
       const response = await fetch(activeRoute.url);
@@ -243,6 +244,7 @@ export function mountPreview(root = document) {
     } finally {
       window.setTimeout(() => {
         download.disabled = false;
+        download.classList.remove('is-loading');
         downloadLabel.textContent = 'Download';
       }, 1600);
     }

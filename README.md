@@ -1,16 +1,5 @@
-<br>
-
 <div align="center">
-  <img src="public/assets/readme/logo.svg" width="150" height="148" alt="KTU Archive logo" />
-</div>
-
-<h1 align="center" style="border-bottom: none;">KTU Archive</h1>
-
-<br>
-
-<div align="center">
-  <img src="public/assets/readme/maintenance.svg" width="224" height="48" alt="Maintenance" />
-  <img src="public/assets/readme/scheme.svg" width="185" height="48" alt="2024 Scheme" />
+  <img src="public/assets/readme/logo.svg" width="100%" alt="KTU Archive logo" />
 </div>
 
 <br>
@@ -48,7 +37,6 @@ Fetches Announcements Directly From KTU Website.
 </div>
 
 <div align="left">
-  <img src="public/assets/readme/nodejs-pill.svg" width="88" height="40" alt="Node.js" />
   <img src="public/assets/readme/python-pill.svg" width="88" height="40" alt="Python" />
   <img src="public/assets/readme/supabase-pill.svg" width="88" height="40" alt="Supabase" />
   <img src="public/assets/readme/vercel-pill.svg" width="88" height="40" alt="Vercel" />
@@ -62,8 +50,11 @@ git clone https://github.com/chayotic/KTU-Archive.git
 
 ### Support This Project
 
-<a href="https://chai4.me/rohithpai">
-  <img src="public/assets/readme/donate-pill.svg" width="108" height="48" alt="Donate" />
+<a href="https://buymychai.vercel.app/rohithpai">
+  <img src="public/assets/readme/buymychai.svg" width="141" height="48" alt="Buy Me a Chai" />
+</a>
+<a href="upi://pay?pa=rohithpai@sib&amp;pn=Rohith%20Pai&amp;cu=INR&amp;tn=Donation%20for%20KTU%20Archive">
+  <img src="public/assets/readme/upi.svg" width="167" height="48" alt="Support via UPI" />
 </a>
 
 ---

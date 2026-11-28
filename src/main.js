@@ -3,6 +3,8 @@ import { initTheme } from './core/theme.js';
 import { mountThemeToggle } from './components/theme-toggle.js';
 import { mountButtonGroup } from './components/button-group.js';
 import { mountDrawer } from './components/drawer.js';
+import { mountCreatorSheet } from './components/creator-sheet.js';
+import { mountCreatorAvatars } from './components/creator-avatar.js';
 import { mountToast } from './components/toast.js';
 import { mountFilters } from './features/archive/filters.js';
 import { mountSearchSuggestions } from './features/archive/suggestions.js';
@@ -17,7 +19,6 @@ import { mountViews } from './features/navigation/views.js';
 import { mountResults } from './features/results/results.js';
 import { mountResultView } from './features/results/result-view.js';
 import { mountUpload } from './features/upload/upload.js';
-import { mountDonate } from './features/donate/donate.js';
 
 function restoreSelection(filtersReady) {
   filtersReady.then((filters) => {
@@ -71,6 +72,8 @@ setMode(initialSelection?.mode || 'pyq');
 initTheme();
 mountThemeToggle();
 mountDrawer();
+mountCreatorSheet();
+mountCreatorAvatars();
 mountToast();
 
 const papersPanel = mountPapers();
@@ -79,7 +82,6 @@ mountViews();
 mountResults();
 mountResultView();
 mountUpload();
-mountDonate();
 
 document.addEventListener('papersopen', (event) => {
   papersPanel?.open({ ...event.detail, kind: 'pyq' });

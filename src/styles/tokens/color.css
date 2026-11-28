@@ -38,8 +38,8 @@
     --md-sys-color-success-container: light-dark(#d8ecdb, #24452f);
     --md-sys-color-on-success-container: light-dark(#102b18, #d8ecdb);
     --md-sys-color-warning: light-dark(#7a5a00, #e8c66a);
-    --md-sys-color-warning-container: light-dark(#f6ecc6, #4a3d16);
-    --md-sys-color-on-warning-container: light-dark(#342800, #f6ecc6);
+    --md-sys-color-warning-container: light-dark(#4a3d16, #f6ecc6);
+    --md-sys-color-on-warning-container: light-dark(#f6ecc6, #342800);
 
     --md-sys-color-error-container-inverse: light-dark(#93000a, #ffdad6);
     --md-sys-color-on-error-container-inverse: light-dark(#ffdad6, #93000a);

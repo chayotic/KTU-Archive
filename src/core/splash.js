@@ -20,7 +20,6 @@ export function initSplash(...tasks) {
   Promise.all([
     document.fonts.load('400 16px "Google Sans Flex"'),
     document.fonts.load('400 24px "Material Symbols Rounded"'),
-    document.fonts.load('400 24px "Material Symbols Outlined"'),
     document.fonts.ready,
     ...tasks,
   ]).then(
