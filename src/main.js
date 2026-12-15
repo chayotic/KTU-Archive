@@ -21,10 +21,10 @@ import { mountResultView } from './features/results/result-view.js';
 import { mountUpload } from './features/upload/upload.js';
 
 function restoreSelection(filtersReady) {
-  filtersReady.then((filters) => {
+  return filtersReady.then((filters) => {
     if (!filters) return;
 
-    const selection = readSelection();
+    const selection = initialSelection;
     if (!selection || selection.mode !== getMode()) return;
 
     const apply = () => {
@@ -39,14 +39,16 @@ function restoreSelection(filtersReady) {
     };
 
     if (selection.mode === 'notes' && filters.getCatalog().length === 0) {
-      const onCatalog = (event) => {
-        if (event.detail?.mode !== 'notes') return;
-        document.removeEventListener('catalogchange', onCatalog);
-        apply();
-      };
+      return new Promise((resolve) => {
+        const onCatalog = (event) => {
+          if (event.detail?.mode !== 'notes') return;
+          document.removeEventListener('catalogchange', onCatalog);
+          apply();
+          resolve();
+        };
 
-      document.addEventListener('catalogchange', onCatalog);
-      return;
+        document.addEventListener('catalogchange', onCatalog);
+      });
     }
 
     apply();
@@ -99,9 +101,8 @@ mountButtonGroup(getMode());
 const filtersReady = mountFilters();
 
 mountSearchSuggestions(filtersReady);
-restoreSelection(filtersReady);
+restoreSelection(filtersReady).finally(() => syncSelectionUrl());
 mountStatus(filtersReady);
 mountNotifications();
 initSplash(filtersReady);
 updateAllFields();
-syncSelectionUrl();

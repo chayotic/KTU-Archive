@@ -1,6 +1,7 @@
 {
   "version": 2,
   "cleanUrls": true,
+  "trailingSlash": false,
   "framework": "vite",
   "functions": {
     "api/fetch_results.py": {

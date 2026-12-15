@@ -125,6 +125,8 @@ export async function mountFilters(root = document) {
       })
       .catch(() => {
         notesState = 'failed';
+
+        document.dispatchEvent(new CustomEvent('catalogchange', { detail: { mode: 'notes' } }));
       });
   }
 

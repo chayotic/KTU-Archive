@@ -53,9 +53,6 @@ git clone https://github.com/chayotic/KTU-Archive.git
 <a href="https://buymychai.vercel.app/rohithpai">
   <img src="public/assets/readme/buymychai.svg" width="141" height="48" alt="Buy Me a Chai" />
 </a>
-<a href="upi://pay?pa=rohithpai@sib&amp;pn=Rohith%20Pai&amp;cu=INR&amp;tn=Donation%20for%20KTU%20Archive">
-  <img src="public/assets/readme/upi.svg" width="167" height="48" alt="Support via UPI" />
-</a>
 
 ---
 
