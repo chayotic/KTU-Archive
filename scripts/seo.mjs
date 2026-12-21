@@ -437,7 +437,7 @@ const sitemap = [
 await writeFile(path.join(dist, 'sitemap.xml'), sitemap, 'utf8');
 await writeFile(
   path.join(dist, 'robots.txt'),
-  `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`,
+  `User-agent: *\nDisallow: /health\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`,
   'utf8',
 );
 

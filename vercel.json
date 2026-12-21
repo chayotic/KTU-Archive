@@ -9,6 +9,9 @@
     },
     "api/upload.py": {
       "maxDuration": 60
+    },
+    "api/health.py": {
+      "maxDuration": 60
     }
   },
   "headers": [

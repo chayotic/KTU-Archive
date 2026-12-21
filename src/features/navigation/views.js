@@ -5,6 +5,7 @@ const VIEWS = {
   results: { path: '/result', title: 'Fetch KTU Results' },
   'result-view': { path: '/result/view', title: 'Results' },
   notifications: { path: '/notifications', title: 'KTU Notifications' },
+  health: { path: '/health', title: 'Health' },
   upload: { path: '/upload', title: 'Upload Documents' },
   donate: { path: '/about', title: 'About' },
   terms: { path: '/terms', title: 'Terms of Use' },
@@ -35,6 +36,7 @@ export function mountViews(root = document) {
   const resultsTitle = root.querySelector('[data-results-title]');
   const resultViewTitle = root.querySelector('[data-result-view-title]');
   const notificationsTitle = root.querySelector('[data-notifications-page-title]');
+  const healthTitle = root.querySelector('[data-health-title]');
   const uploadTitle = root.querySelector('[data-upload-title]');
   const donateTitle = root.querySelector('[data-donate-title]');
   const termsTitle = root.querySelector('[data-terms-title]');
@@ -45,6 +47,7 @@ export function mountViews(root = document) {
     results: resultsTitle,
     'result-view': resultViewTitle,
     notifications: notificationsTitle,
+    health: healthTitle,
     upload: uploadTitle,
     donate: donateTitle,
     terms: termsTitle,

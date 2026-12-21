@@ -89,6 +89,7 @@
   }
 
   [data-notifications-page],
+  [data-health],
   [data-upload],
   [data-donate],
   [data-terms],
@@ -116,6 +117,7 @@
   :root:is(
       [data-view='results'],
       [data-view='notifications'],
+      [data-view='health'],
       [data-view='upload'],
       [data-view='donate'],
       [data-view='terms'],
@@ -138,6 +140,10 @@
   }
 
   :root[data-view='notifications'] [data-notifications-page] {
+    display: block;
+  }
+
+  :root[data-view='health'] [data-health] {
     display: block;
   }
 

@@ -25,11 +25,18 @@ def load_env():
 load_env()
 
 from api.fetch_results import handler as results_handler
+from api.health import handler as health_handler
 from api.upload import handler as upload_handler
 
 
 if __name__ == "__main__":
     class RouterHandler(results_handler):
+        def do_GET(self):
+            if urlparse(self.path).path == "/api/health":
+                health_handler.do_GET(self)
+                return
+            super().do_GET()
+
         def do_POST(self):
             if urlparse(self.path).path == "/api/upload":
                 upload_handler.do_POST(self)

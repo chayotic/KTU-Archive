@@ -99,13 +99,8 @@
     justify-content: center;
   }
 
-  .md3-about__support-icon svg {
-    inline-size: 1rem;
-    block-size: 1rem;
-  }
-
-  .md3-about__support-icon path {
-    fill: currentColor;
+  .md3-about__support-icon .material-symbols-rounded {
+    font-size: 1rem;
   }
 
   .md3-about__support-pill--filled {
@@ -258,10 +253,6 @@
   color: var(--md-sys-color-on-surface-variant);
 }
 
-.md3-about__creator-chevron svg {
-  display: block;
-}
-
-.md3-about__creator-chevron path {
-  fill: currentColor;
+.md3-about__creator-chevron .material-symbols-rounded {
+  font-size: 1.5rem;
 }

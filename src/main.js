@@ -19,6 +19,7 @@ import { mountViews } from './features/navigation/views.js';
 import { mountResults } from './features/results/results.js';
 import { mountResultView } from './features/results/result-view.js';
 import { mountUpload } from './features/upload/upload.js';
+import { mountHealth } from './features/health/health.js';
 
 function restoreSelection(filtersReady) {
   return filtersReady.then((filters) => {
@@ -84,6 +85,7 @@ mountViews();
 mountResults();
 mountResultView();
 mountUpload();
+mountHealth();
 
 document.addEventListener('papersopen', (event) => {
   papersPanel?.open({ ...event.detail, kind: 'pyq' });

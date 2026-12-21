@@ -128,13 +128,8 @@
     color: var(--md-sys-color-on-surface-variant);
   }
 
-  .md3-sheet__action-icon--trailing svg {
-    inline-size: 1rem;
-    block-size: 1rem;
-  }
-
-  .md3-sheet__action-icon--trailing path {
-    fill: currentColor;
+  .md3-sheet__action-icon--trailing .material-symbols-rounded {
+    font-size: 1rem;
   }
 }
 
